@@ -1,0 +1,41 @@
+import React, { useState } from 'react';
+import Header from '@/components/Header';
+import MenuSection from '@/components/MenuSection';
+import Footer from '@/components/Footer';
+import CartSidebar from '@/components/CartSidebar';
+import CheckoutModal from '@/components/CheckoutModal';
+
+const MenuPage: React.FC = () => {
+  const [isCartOpen, setIsCartOpen] = useState(false);
+  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+
+  const handleCheckout = () => {
+    setIsCartOpen(false);
+    setIsCheckoutOpen(true);
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Header onCartClick={() => setIsCartOpen(true)} />
+
+      <main className="pt-14">
+        <MenuSection />
+      </main>
+
+      <Footer />
+
+      <CartSidebar
+        isOpen={isCartOpen}
+        onClose={() => setIsCartOpen(false)}
+        onCheckout={handleCheckout}
+      />
+
+      <CheckoutModal
+        isOpen={isCheckoutOpen}
+        onClose={() => setIsCheckoutOpen(false)}
+      />
+    </div>
+  );
+};
+
+export default MenuPage;
