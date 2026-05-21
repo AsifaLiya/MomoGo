@@ -43,3 +43,31 @@ npm run dev
 ```
 
 The frontend uses a Vite proxy for `/api` in development.
+
+## Production deployment
+
+GitHub Pages can host only the static frontend. It cannot run the Node API or connect to MongoDB directly.
+
+For a working deployed database setup:
+
+1. Deploy the backend (`server/index.js`) to a Node host such as Render, Railway, Fly.io, or a similar service.
+2. Set these backend environment variables on that host:
+
+```env
+MONGODB_URI="mongodb+srv://<user>:<password>@<cluster>/<db>?retryWrites=true&w=majority"
+JWT_SECRET="replace-with-a-long-random-string"
+ADMIN_EMAILS="admin@example.com"
+CLIENT_ORIGIN="https://your-frontend-domain"
+PORT=4000
+```
+
+3. Set either `VITE_API_URL` at build time or `public/runtime-config.js` at deploy time to the backend base URL, for example `https://your-api-domain.com`.
+4. Rebuild and redeploy the frontend so it sends requests to the deployed API instead of `/api` on the static host.
+
+Example runtime config file:
+
+```js
+window.__MOMOGO_CONFIG__ = {
+	apiUrl: "https://your-api-domain.com",
+};
+```

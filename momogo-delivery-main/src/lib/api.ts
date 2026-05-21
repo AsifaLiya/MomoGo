@@ -1,4 +1,8 @@
-const API_BASE_URL = import.meta.env.VITE_API_URL ?? "";
+import { getApiBaseUrl } from "./runtime-config";
+
+const isLocalhost =
+  typeof window !== "undefined" &&
+  ["localhost", "127.0.0.1", "::1"].includes(window.location.hostname);
 
 type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
 
@@ -8,7 +12,15 @@ export const apiRequest = async <T = Record<string, JsonValue>>(
   path: string,
   options: RequestInit = {}
 ): Promise<ApiResponse<T>> => {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const apiBaseUrl = getApiBaseUrl();
+
+  if (!apiBaseUrl && typeof window !== "undefined" && !isLocalhost) {
+    throw new Error(
+      "API base URL is not configured. Set VITE_API_URL or window.__MOMOGO_CONFIG__.apiUrl before using this frontend."
+    );
+  }
+
+  const response = await fetch(`${apiBaseUrl}${path}`, {
     credentials: "include",
     headers: {
       "Content-Type": "application/json",
